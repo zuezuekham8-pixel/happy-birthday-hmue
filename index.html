@@ -83,6 +83,8 @@
     .wordcol { display:flex; flex-direction:column; gap:13px; font-weight:700; }
     .photo { width:220px;height:220px;border-radius:50%;border:4px solid var(--burgundy);overflow:hidden;box-shadow:0 8px 0 rgba(94,25,34,.15);background:linear-gradient(135deg,#fce4ec,#fff3e0,#f3e5f5);position:relative;cursor:pointer; }
     .photo img { width:100%;height:100%;object-fit:cover; }
+    .photo-fallback { position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#fce4ec,#fff3e0,#f3e5f5);font-family:Silkscreen,monospace;text-align:center; }
+    .photo-fallback small { margin-top:8px;font-size:10px; }
     .caption { padding:0 20px 20px;font-size:17px;font-style:italic;font-weight:700; }
     @media(max-width:620px) {
       .music-layout{grid-template-columns:1fr}.vinyl{width:180px}.spotlight{grid-template-columns:1fr 180px 1fr}.photo{width:180px;height:180px}.wordcol{font-size:13px}.ribbon{font-size:30px}.nav{bottom:10px}.nav .retro{padding:7px}.scene{padding-bottom:60px}
@@ -164,7 +166,8 @@
       <div class="spotlight">
         <div class="wordcol"><span>kind</span><span>funny</span><span>brave</span><span>gorgeous</span></div>
         <label class="photo" title="Click to upload Hmue's photo">
-          <img id="spotlightImg" src="https://i.ibb.co/bjxHGDFX/IMG-20261226-101106.jpg" alt="Hmue" onerror="this.style.display='none'">
+          <img id="spotlightImg" src="https://i.ibb.co/bjxHGDFX/IMG-20261226-101106.jpg" alt="Hmue" onload="document.getElementById('photoFallback').style.display='none'" onerror="this.style.display='none';document.getElementById('photoFallback').style.display='flex'">
+          <div id="photoFallback" class="photo-fallback"><span style="font-size:48px">📸</span><small>ADD HMUE'S PHOTO</small></div>
           <input id="photoInput" type="file" accept="image/*" hidden>
         </label>
         <div class="wordcol"><span>sweet</span><span>sunny</span><span>magic</span><span>mine</span></div>
@@ -200,7 +203,7 @@
     let typeTimer;
     function type(){clearTimeout(typeTimer);const el=document.getElementById('typewriterText');el.textContent='';const chars=Array.from(message);let i=0;function step(){if(i<chars.length){el.textContent+=chars[i++];typeTimer=setTimeout(step,chars[i-1]===' '?45:75)}}step()}
     document.getElementById('replay').onclick=type;
-    document.getElementById('photoInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader;r.onload=x=>document.getElementById('spotlightImg').src=x.target.result;r.readAsDataURL(f)};
+    document.getElementById('photoInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader;r.onload=x=>{const img=document.getElementById('spotlightImg');img.style.display='block';img.src=x.target.result;document.getElementById('photoFallback').style.display='none'};r.readAsDataURL(f)};
   </script>
 </body>
 </html>
