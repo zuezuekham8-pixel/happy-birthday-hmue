@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday, Hmue!</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎂</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&family=Quicksand:wght@500;600;700&family=Silkscreen&display=swap" rel="stylesheet">
+  <style>
+    :root { --cream:#f6efe2; --burgundy:#5e1922; --pink:#f7c6cf; --coral:#f29ea9; --purple:#c7b2e6; --yellow:#fae08c; --green:#99d19c; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; min-height:100%; overflow:hidden; background:var(--cream); color:var(--burgundy); font-family:Quicksand,"Noto Sans Myanmar",sans-serif; }
+    button { font-family:Silkscreen,monospace; color:inherit; cursor:pointer; }
+    .scene { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:70px 20px 74px; opacity:0; pointer-events:none; transform:scale(.97) translateY(12px); transition:.6s ease; }
+    .scene.active { opacity:1; pointer-events:auto; transform:none; }
+    .window { width:min(92vw,620px); background:#fffaf0; border:3px solid var(--burgundy); border-radius:8px; box-shadow:7px 7px 0 var(--burgundy); overflow:hidden; text-align:center; }
+    .titlebar { height:34px; display:flex; align-items:center; justify-content:space-between; padding:0 12px; background:var(--burgundy); color:var(--cream); font:11px Silkscreen,monospace; }
+    .dots { letter-spacing:3px; }
+    .retro { border:2px solid var(--burgundy); border-radius:7px; background:var(--cream); box-shadow:3px 3px 0 var(--burgundy); font-size:12px; padding:10px 18px; transition:.12s; }
+    .retro:hover { transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--burgundy); background:var(--pink); }
+    .retro:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--burgundy); }
+    .primary { background:var(--burgundy); color:white; }
+    .primary:hover { background:#7c2631; color:white; }
+    .nav { position:fixed; z-index:50; bottom:16px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:9px; padding:7px 10px; background:rgba(246,239,226,.96); border:2px solid var(--burgundy); border-radius:30px; box-shadow:4px 4px 0 var(--burgundy); }
+    .nav button { padding:7px 10px; }
+    .navdots { display:flex; gap:7px; }
+    .navdots button { width:10px; height:10px; padding:0; border:1px solid var(--burgundy); border-radius:50%; background:transparent; }
+    .navdots button.on { background:var(--burgundy); transform:scale(1.25); }
+    .music { position:fixed; z-index:50; top:12px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:9px; border:2px solid var(--burgundy); border-radius:25px; background:rgba(246,239,226,.96); box-shadow:3px 3px 0 var(--burgundy); padding:7px 12px; }
+    .music span { font:11px Silkscreen,monospace; }
+    .music .state { background:var(--burgundy); color:white; border-radius:12px; padding:4px 7px; font-size:9px; }
+    .dotlive { width:9px;height:9px;border-radius:50%;background:var(--coral);border:1px solid var(--burgundy); }
+
+    #scene1 { background:var(--cream); }
+    .envelope { width:min(330px,76vw); aspect-ratio:1.55; position:relative; cursor:pointer; filter:drop-shadow(0 14px 12px rgba(94,25,34,.18)); transition:.3s; }
+    .envelope:hover { transform:scale(1.04) rotate(-1deg); }
+    .envback { position:absolute; inset:13% 5% 0; background:#efe2ca; border:3px solid var(--burgundy); border-radius:10px; }
+    .envletter { position:absolute; inset:20% 12% 8%; background:#fffaf0; border:2px solid var(--burgundy); border-radius:4px; display:grid; place-items:center; font:13px Silkscreen,monospace; }
+    .envflap { position:absolute; inset:13% 5% 10%; background:#ead8b9; border:3px solid var(--burgundy); clip-path:polygon(0 0,100% 0,50% 76%); transform-origin:top; transition:.7s cubic-bezier(.34,1.56,.64,1); }
+    .envelope.open .envflap { transform:rotateX(180deg); }
+    .seal { position:absolute; z-index:3; left:50%; top:54%; width:42px; height:42px; transform:translate(-50%,-50%); border-radius:50%; border:3px solid var(--burgundy); background:var(--purple); display:grid; place-items:center; font-size:18px; }
+    .hint { margin-top:18px; font-size:18px; }
+    .flowers span { position:fixed; z-index:-1; left:50%; top:50%; animation:burst 1.3s cubic-bezier(.16,1,.3,1) forwards; }
+    @keyframes burst { to { transform:translate(var(--x),var(--y)) rotate(var(--r)); opacity:0; } }
+
+    #scene2 { background:#efe4d1; }
+    .cake { width:170px; height:170px; }
+    .warning { display:none; margin:12px 0; background:var(--burgundy); color:var(--yellow); padding:8px; border-radius:5px; font:10px Silkscreen,monospace; }
+    .warning.show { display:block; }
+    .shake { animation:shake .45s; }
+    @keyframes shake { 20%,60%{transform:translateX(-9px) rotate(-1deg)} 40%,80%{transform:translateX(9px) rotate(1deg)} }
+
+    #scene3 { background:linear-gradient(#d8e8f8,#e9dff5,#cdeac0); }
+    .cloud { position:absolute; width:130px;height:40px;border-radius:30px;background:rgba(255,255,255,.75); animation:float 4s ease-in-out infinite; }
+    .cloud.one { top:100px;left:7%; } .cloud.two { top:170px;right:8%;animation-delay:-1s; }
+    @keyframes float { 50% { transform:translateY(-14px) } }
+    .forest { position:absolute; left:0;right:0;bottom:0;height:230px; background:linear-gradient(150deg,transparent 50%,#77b57a 50%) 0 100%/220px 180px repeat-x; opacity:.8; }
+    .ribbon { width:min(520px,85vw); margin:9px auto; border:3px solid var(--burgundy); box-shadow:5px 5px 0 var(--burgundy); border-radius:6px; font:700 clamp(28px,7vw,54px) Silkscreen,monospace; padding:14px; }
+    .ribbon:nth-child(1){background:var(--yellow);transform:rotate(-3deg)} .ribbon:nth-child(2){background:var(--purple);transform:rotate(2deg)} .ribbon:nth-child(3){background:var(--coral);transform:rotate(-2deg)}
+
+    #scene4 { background:var(--cream); }
+    .music-layout { display:grid; grid-template-columns:1fr 1fr; gap:20px; padding:20px; align-items:center; }
+    .playlist { background:var(--burgundy); color:white; border-radius:8px; padding:16px; text-align:left; }
+    .playlist h2 { margin:0 0 12px; color:var(--yellow); font:15px Silkscreen,monospace; }
+    .track { display:flex; justify-content:space-between; padding:10px; margin:7px 0; border:1px solid rgba(255,255,255,.2); border-radius:6px; cursor:pointer; }
+    .track.active { background:#7c2631; }
+    .vinyl { width:230px; aspect-ratio:1; margin:auto; border-radius:50%; border:4px solid var(--burgundy); background:repeating-radial-gradient(circle,#1e181a 0 8px,#292124 9px 10px); display:grid; place-items:center; box-shadow:5px 5px 0 rgba(94,25,34,.2); animation:spin 3.2s linear infinite; }
+    .vinyl.paused { animation-play-state:paused; }
+    .label { width:82px;height:82px;border-radius:50%;border:3px solid var(--cream);background:#b8293d;display:grid;place-items:center;color:white;font:10px Silkscreen,monospace; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+
+    #scene5 { background:var(--cream); }
+    .notepad { min-height:300px; padding:24px 30px; background-color:#fffaf0; background-image:linear-gradient(rgba(94,25,34,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(94,25,34,.08) 1px,transparent 1px); background-size:24px 24px; text-align:left; }
+    .notepad h3 { font:11px Silkscreen,monospace; }
+    #typewriterText { display:block; min-height:150px; margin-top:24px; font-size:22px; line-height:2; white-space:pre-wrap; }
+    .cursor { display:inline-block; width:9px;height:22px;background:var(--burgundy);animation:blink .9s infinite;vertical-align:middle; }
+    @keyframes blink { 50%{opacity:0} }
+
+    #scene6 { background:var(--cream); }
+    .spotlight { display:grid; grid-template-columns:100px 230px 100px; gap:15px; align-items:center; justify-content:center; padding:28px 15px 18px; }
+    .wordcol { display:flex; flex-direction:column; gap:13px; font-weight:700; }
+    .photo { width:220px;height:220px;border-radius:50%;border:4px solid var(--burgundy);overflow:hidden;box-shadow:0 8px 0 rgba(94,25,34,.15);background:linear-gradient(135deg,#fce4ec,#fff3e0,#f3e5f5);position:relative;cursor:pointer; }
+    .photo img { width:100%;height:100%;object-fit:cover; }
+    .caption { padding:0 20px 20px;font-size:17px;font-style:italic;font-weight:700; }
+    @media(max-width:620px) {
+      .music-layout{grid-template-columns:1fr}.vinyl{width:180px}.spotlight{grid-template-columns:1fr 180px 1fr}.photo{width:180px;height:180px}.wordcol{font-size:13px}.ribbon{font-size:30px}.nav{bottom:10px}.nav .retro{padding:7px}.scene{padding-bottom:60px}
+    }
+  </style>
+</head>
+<body>
+  <button id="musicTop" class="music" aria-label="Toggle music"><i class="dotlive"></i><span>♪ Happy Birthday Box</span><span id="musicState" class="state">PLAY</span></button>
+
+  <section id="scene1" class="scene active">
+    <div>
+      <div id="envelope" class="envelope" role="button" tabindex="0" aria-label="Open birthday envelope">
+        <div class="envback"></div><div class="envletter">FOR HMUE<br>🎂✨</div><div class="envflap"></div><div class="seal">♥</div>
+      </div>
+      <p id="hint" class="hint">Tap the envelope to open ✨</p>
+      <button id="reveal" class="retro primary" style="display:none">Tap to reveal ➔</button>
+      <div id="flowers" class="flowers"></div>
+    </div>
+  </section>
+
+  <section id="scene2" class="scene">
+    <div class="window">
+      <div class="titlebar"><span>birthday_wish.exe</span><span class="dots">_ □ ×</span></div>
+      <div style="padding:22px">
+        <svg class="cake" viewBox="0 0 120 120" aria-hidden="true">
+          <ellipse cx="60" cy="108" rx="48" ry="8" fill="#e5d5bc" stroke="#5e1922" stroke-width="3"/>
+          <rect x="20" y="76" width="80" height="30" rx="3" fill="#fff7e9" stroke="#5e1922" stroke-width="3"/>
+          <path d="M20 82 Q30 92 40 82 Q50 92 60 82 Q70 92 80 82 Q90 92 100 82V76H20Z" fill="#f7c6cf"/>
+          <rect x="30" y="50" width="60" height="26" rx="3" fill="#fff7e9" stroke="#5e1922" stroke-width="3"/>
+          <path d="M30 56 Q40 65 50 56 Q60 65 70 56 Q80 65 90 56V50H30Z" fill="#fae08c"/>
+          <rect x="42" y="30" width="36" height="20" rx="3" fill="#fff7e9" stroke="#5e1922" stroke-width="3"/>
+          <rect x="48" y="16" width="5" height="14" fill="#f29ea9"/><rect x="58" y="12" width="5" height="18" fill="#99d19c"/><rect x="67" y="16" width="5" height="14" fill="#fae08c"/>
+          <ellipse cx="50" cy="11" rx="3" ry="4.5" fill="#ffb703"/><ellipse cx="60" cy="7" rx="3" ry="4.5" fill="#ffb703"/><ellipse cx="69" cy="11" rx="3" ry="4.5" fill="#ffb703"/>
+        </svg>
+        <p style="font-size:20px;font-weight:700">Are you really sure?<br><small style="font-weight:500">Just one tiny wish.</small></p>
+        <div id="warning" class="warning">ERROR 404: 'no' not found. Try again.</div>
+        <button id="ok" class="retro primary">OK</button>&nbsp;&nbsp;<button id="no" class="retro">No</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="scene3" class="scene">
+    <div class="cloud one"></div><div class="cloud two"></div><div class="forest"></div>
+    <div style="z-index:2;width:100%">
+      <div class="ribbon">happy</div><div class="ribbon">birthday,</div><div class="ribbon">Hmue! 🎂</div>
+      <button class="retro primary" style="margin-top:24px" onclick="go(4)">Listen to your song ♫</button>
+    </div>
+  </section>
+
+  <section id="scene4" class="scene">
+    <div class="window" style="max-width:760px">
+      <div class="titlebar"><span>music_box_player.exe</span><span class="dots">_ □ ×</span></div>
+      <div class="music-layout">
+        <div class="playlist">
+          <h2>Songs for you!</h2>
+          <div class="track active" data-track="0"><span>1. Happy Birthday (Music Box)</span><small>PLAYING</small></div>
+          <div class="track" data-track="1"><span>2. Warm Cake &amp; Wishes</span><small>♪</small></div>
+          <div class="track" data-track="2"><span>3. Happy Birthday (8-bit)</span><small>♪</small></div>
+        </div>
+        <div><div id="vinyl" class="vinyl paused"><div class="label">HMUE<br><small>🎵</small></div></div><p id="vinylCaption">Click play to spin the record ♪</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scene5" class="scene">
+    <div class="window" style="max-width:720px">
+      <div class="titlebar"><span>note_for_hmue.txt</span><span class="dots">_ □ ×</span></div>
+      <div class="notepad">
+        <h3>To: Hmue ♡</h3>
+        <span id="typewriterText"></span><span class="cursor"></span>
+        <button id="replay" class="retro" style="margin-top:20px">↻ Replay text</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="scene6" class="scene">
+    <div class="window" style="max-width:780px">
+      <div class="titlebar"><span>spotlight_hmue.png</span><span class="dots">_ □ ×</span></div>
+      <div class="spotlight">
+        <div class="wordcol"><span>kind</span><span>funny</span><span>brave</span><span>gorgeous</span></div>
+        <label class="photo" title="Click to upload Hmue's photo">
+          <img id="spotlightImg" src="https://i.ibb.co/bjxHGDFX/IMG-20261226-101106.jpg" alt="Hmue" onerror="this.style.display='none'">
+          <input id="photoInput" type="file" accept="image/*" hidden>
+        </label>
+        <div class="wordcol"><span>sweet</span><span>sunny</span><span>magic</span><span>mine</span></div>
+      </div>
+      <div class="caption">make a wish, it's already coming true</div>
+      <button class="retro primary" style="margin-bottom:18px" onclick="go(1)">Replay ✨</button>
+    </div>
+  </section>
+
+  <nav class="nav"><button id="prev" class="retro">← Prev</button><div id="navdots" class="navdots"></div><button id="next" class="retro primary">Next →</button></nav>
+
+  <script>
+    let current=1;
+    for(let i=1;i<=6;i++){const b=document.createElement('button');b.onclick=()=>go(i);b.setAttribute('aria-label','Scene '+i);document.getElementById('navdots').appendChild(b)}
+    function go(n){if(n<1||n>6)return;current=n;document.querySelectorAll('.scene').forEach((s,i)=>s.classList.toggle('active',i+1===n));[...document.querySelectorAll('#navdots button')].forEach((d,i)=>d.classList.toggle('on',i+1===n));document.getElementById('prev').disabled=n===1;document.getElementById('next').disabled=n===6;if(n===5)type();}
+
+    document.getElementById('prev').onclick=()=>go(current-1);document.getElementById('next').onclick=()=>go(current+1);go(1);
+    const env=document.getElementById('envelope');
+    function openEnv(){if(env.classList.contains('open'))return;env.classList.add('open');document.getElementById('hint').textContent='A sweet surprise is blooming for you...';const emojis=['🌸','🌺','🌼','🌷','✨','🎉','💐'];const layer=document.getElementById('flowers');for(let i=0;i<42;i++){const s=document.createElement('span');s.textContent=emojis[i%emojis.length];s.style.cssText=`font-size:${20+Math.random()*25}px;--x:${(Math.random()-.5)*innerWidth*1.5}px;--y:${(Math.random()-.5)*innerHeight*1.5}px;--r:${Math.random()*360-180}deg;animation-delay:${Math.random()*0.25}s`;layer.appendChild(s)}setTimeout(()=>document.getElementById('reveal').style.display='inline-block',650)}
+    env.onclick=openEnv;env.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openEnv()}};document.getElementById('reveal').onclick=()=>go(2);
+    document.getElementById('no').onclick=()=>{const w=document.querySelector('.window');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake');const x=document.getElementById('warning');x.classList.add('show');setTimeout(()=>x.classList.remove('show'),2200)};document.getElementById('ok').onclick=()=>go(3);
+
+    let ctx,playing=false,timer,track=0;
+    const notes={G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+    const melody=[['G4',.28],['G4',.14],['A4',.42],['G4',.42],['C5',.42],['B4',.78],['G4',.28],['G4',.14],['A4',.42],['G4',.42],['D5',.42],['C5',.78],['G4',.28],['G4',.14],['G5',.42],['E5',.42],['C5',.42],['B4',.42],['A4',.65],['F5',.28],['F5',.14],['E5',.42],['C5',.42],['D5',.42],['C5',.9]];
+    function chime(freq,d){if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain(),now=ctx.currentTime;o.type=track===2?'triangle':'sine';o.frequency.value=freq;g.gain.setValueAtTime(.001,now);g.gain.exponentialRampToValueAtTime(.14,now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+d*1.15);o.connect(g);g.connect(ctx.destination);o.start(now);o.stop(now+d*1.2)}
+    function schedule(){if(!playing)return;let i=0;function next(){if(!playing)return;const[n,d]=melody[i];chime(notes[n],d);i=(i+1)%melody.length;timer=setTimeout(next,i===0?900:d*1080)}next()}
+    function toggle(){try{ctx||(ctx=new(window.AudioContext||window.webkitAudioContext));ctx.state==='suspended'&&ctx.resume()}catch(e){}playing=!playing;clearTimeout(timer);if(playing)schedule();document.getElementById('musicState').textContent=playing?'PAUSE':'PLAY';document.getElementById('vinyl').classList.toggle('paused',!playing);document.getElementById('vinylCaption').textContent=playing?'Now playing: Happy Birthday ♪':'Click play to spin the record ♪'}
+    document.getElementById('musicTop').onclick=toggle;
+    document.querySelectorAll('.track').forEach(t=>t.onclick=()=>{track=+t.dataset.track;document.querySelectorAll('.track').forEach(x=>x.classList.remove('active'));t.classList.add('active');if(!playing)toggle();else{clearTimeout(timer);schedule()}})
+
+    const message='Happy birthday to you 🎉 မွေးနေ့ကစအများကြီးပျော်ရွှင်ပါစေ အများကြီးလဲအချစ်ခံရပါစေ';
+    let typeTimer;
+    function type(){clearTimeout(typeTimer);const el=document.getElementById('typewriterText');el.textContent='';const chars=Array.from(message);let i=0;function step(){if(i<chars.length){el.textContent+=chars[i++];typeTimer=setTimeout(step,chars[i-1]===' '?45:75)}}step()}
+    document.getElementById('replay').onclick=type;
+    document.getElementById('photoInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader;r.onload=x=>document.getElementById('spotlightImg').src=x.target.result;r.readAsDataURL(f)};
+  </script>
+</body>
+</html>
